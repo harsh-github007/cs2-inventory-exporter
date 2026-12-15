@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fetchInventory } from '../lib/steam.mjs';
+import { toCSV } from '../lib/csv.mjs';
+
+test('a spreadsheet marker after whitespace is escaped while ordinary labels are preserved', () => {
+  for (const label of [' =10', '  +3', '  -1', ' @name', '\tname', '\nname']) {
+    const row = toCSV([{name: label}]).split('\r\n')[1];
+    assert.ok(row.replace(/^"/, '').startsWith("'"+label));
+  }
+  assert.ok(toCSV([{name:'  Plain label'}]).includes('\r\n  Plain label,'));
+});
 
 const load = (...pages) => fetchInventory('76561198000000001', {
   fetchImpl: async () => {
