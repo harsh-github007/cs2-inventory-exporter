@@ -16,7 +16,7 @@ A warm gray collector workspace built with Next.js, React, Motion, and Phosphor 
 - **Inspect an item:** open its details, collection, quantity, trade status, and Steam Market link. The dialog supports keyboard navigation and Escape.
 - **Try it first:** the sample collection uses real item artwork and illustrative inventory data. It needs no Steam profile and supports CSV export for testing.
 - **Considered motion:** short entrance, rearrangement, and detail transitions respect your system’s reduced-motion preference. The layout adapts to mobile screens.
-- **Spreadsheet-safe CSV:** UTF-8 with a byte-order mark so Excel shows ★ and ™ correctly. Cells that start with `=`, `+`, `-` or `@` are escaped so they can't run as formulas. You can download everything or only the filtered rows.
+- **Spreadsheet-safe CSV:** UTF-8 with a byte-order mark so Excel shows ★ and ™ correctly. The exporter prefixes an apostrophe if the first visible character is `=`, `+`, `-` or `@`. It also escapes a leading tab or line break. You can download everything or only the filtered rows.
 - **Clear errors:** private inventories come with instructions for making them public. Unknown profiles and Steam rate limits each get their own message.
 - **No API key required.**
 
@@ -29,7 +29,9 @@ A warm gray collector workspace built with Next.js, React, Motion, and Phosphor 
 3. **Fetch** `steamcommunity.com/inventory/{steamid}/730/2`, following `last_assetid` pagination 2,000 items at a time.
 4. **Join** each asset to its description and flatten the result into one row per item.
 
-Responses are cached in memory for two minutes to stay under Steam's rate limit. The CSV is built in the browser (`lib/csv.mjs`), with full and filtered export options. Duplicate grouping changes only the preview: CSV files retain one row per asset and its quantity.
+Responses are cached in memory for two minutes to stay under Steam's rate limit. The CSV is built in the browser (`lib/csv.mjs`), with full and filtered export options. Grouping changes only the preview. The CSV contains one row per asset ID and its quantity. If two pages contain the same ID, the export keeps its latest data.
+
+The exporter stops if Steam changes the total, omits the next cursor while more items remain, repeats a page cursor, or reports more items after 15 pages. It also checks the final asset count when Steam supplies a total. If you see an incomplete inventory message, wait one minute. Then load the inventory again.
 
 > **Why not the Steam Web API?** Earlier versions called `IEconItems_730/GetPlayerItems`. Valve has retired that endpoint for CS2 and it now answers `410 Gone`. It also only ever returned numeric definition indexes, not item names.
 
@@ -40,7 +42,7 @@ Requires Node.js 20.9 or newer.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # 8 tests, no network access needed
+npm test           # Run the tests offline
 npm run lint
 npm run build      # production build
 npm run start      # serve the production build

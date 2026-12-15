@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --test tests/steam.test.mjs"
+    "test": "node --test"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
