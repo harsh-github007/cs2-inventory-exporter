@@ -29,7 +29,9 @@ A warm gray collector workspace built with Next.js, React, Motion, and Phosphor 
 3. **Fetch** `steamcommunity.com/inventory/{steamid}/730/2`, following `last_assetid` pagination 2,000 items at a time.
 4. **Join** each asset to its description and flatten the result into one row per item.
 
-Responses are cached in memory for two minutes to stay under Steam's rate limit. The CSV is built in the browser (`lib/csv.mjs`), with full and filtered export options. Duplicate grouping changes only the preview: CSV files retain one row per asset and its quantity.
+Responses are cached in memory for two minutes to stay under Steam's rate limit. The CSV is built in the browser (`lib/csv.mjs`), with full and filtered export options. Grouping changes only the preview. The CSV contains one row per asset ID and its quantity. If two pages contain the same ID, the export keeps its latest data.
+
+The exporter stops if Steam changes the total, omits a page, repeats a page cursor, or reports more items after 15 pages. It also checks the final asset count when Steam supplies a total. If you see an incomplete inventory message, wait one minute. Then load the inventory again.
 
 > **Why not the Steam Web API?** Earlier versions called `IEconItems_730/GetPlayerItems`. Valve has retired that endpoint for CS2 and it now answers `410 Gone`. It also only ever returned numeric definition indexes, not item names.
 
